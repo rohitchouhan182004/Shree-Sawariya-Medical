@@ -25,11 +25,12 @@ export function getMedicineRequestUrl(medicineName: string, quantity?: string): 
   );
 }
 
-export function getPrescriptionWhatsAppUrl(fileName?: string): string {
-  const fileNote = fileName
-    ? ` I have my prescription ready (${fileName}) and will attach it in this chat.`
-    : ` I will attach my prescription photo/PDF in this chat.`;
-  return buildWhatsAppUrl(
-    `Hello ${STORE_INFO.name}, I am sharing my prescription to check medicine availability.${fileNote} Please verify and confirm.`
-  );
+export function getPrescriptionMessage(uploadedUrl?: string): string {
+  const base =
+    'Hello Shree Sawariya Medical, I want to order medicines. Please check my attached prescription.';
+  return uploadedUrl ? `${base}\n\nPrescription link: ${uploadedUrl}` : base;
+}
+
+export function getPrescriptionWhatsAppUrl(uploadedUrl?: string): string {
+  return buildWhatsAppUrl(getPrescriptionMessage(uploadedUrl));
 }

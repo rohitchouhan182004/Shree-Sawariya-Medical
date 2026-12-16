@@ -1,13 +1,23 @@
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import {
+  CheckCircle2,
   FileText,
   Info,
+  Loader2,
   MessageCircle,
   RefreshCw,
   Trash2,
   Upload,
 } from 'lucide-react';
-import { getPrescriptionWhatsAppUrl } from '../utils/whatsapp';
+import {
+  canShareFileNatively,
+  isCloudUploadConfigured,
+  uploadPrescriptionFile,
+} from '../utils/prescriptionUpload';
+import {
+  getPrescriptionMessage,
+  getPrescriptionWhatsAppUrl,
+} from '../utils/whatsapp';
 import { Reveal } from './Reveal';
 
 const STEPS = [
@@ -28,14 +38,24 @@ const STEPS = [
   },
 ];
 
-const MAX_FILE_BYTES = 15 * 1024 * 1024; // 15 MB
+const MAX_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
+const ALLOWED_MIME_TYPES = new Set([
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'application/pdf',
+]);
+const ALLOWED_EXTENSIONS = /\.(jpe?g|png|pdf)$/i;
 
 export function PrescriptionSection() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [showManualFallback, setShowManualFallback] = useState(false);
 
   useEffect(() => {
     return () => {
@@ -45,25 +65,32 @@ export function PrescriptionSection() {
 
   const handleSelectedFile = (selected: File | undefined) => {
     setError(null);
+    setStatusMessage(null);
+    setShowManualFallback(false);
     if (!selected) return;
 
-    const isImage = selected.type.startsWith('image/');
-    const isPdf = selected.type === 'application/pdf';
+    const hasValidType =
+      ALLOWED_MIME_TYPES.has(selected.type.toLowerCase()) ||
+      ALLOWED_EXTENSIONS.test(selected.name);
 
-    if (!isImage && !isPdf) {
-      setError('Please select an image (JPG, PNG, WEBP) or a PDF document.');
+    if (!hasValidType) {
+      setError('Unsupported file format. Please upload a JPG, JPEG, PNG, or PDF file.');
       return;
     }
 
     if (selected.size > MAX_FILE_BYTES) {
-      setError('File is larger than 15 MB. Please choose a smaller file.');
+      setError('File exceeds the 10 MB limit. Please choose a smaller file.');
       return;
     }
+
+    const isPdf =
+      selected.type.toLowerCase() === 'application/pdf' ||
+      /\.pdf$/i.test(selected.name);
 
     if (previewUrl) URL.revokeObjectURL(previewUrl);
 
     setFile(selected);
-    if (isImage) {
+    if (!isPdf) {
       setPreviewUrl(URL.createObjectURL(selected));
     } else {
       setPreviewUrl(null);
@@ -85,7 +112,66 @@ export function PrescriptionSection() {
     setFile(null);
     setPreviewUrl(null);
     setError(null);
+    setStatusMessage(null);
+    setShowManualFallback(false);
     if (inputRef.current) inputRef.current.value = '';
+  };
+
+  const handleSendPrescription = async () => {
+    setError(null);
+    setStatusMessage(null);
+    setShowManualFallback(false);
+
+    if (!file) {
+      setError('Please upload your prescription (JPG, JPEG, PNG, or PDF) before sending.');
+      return;
+    }
+
+    setIsSending(true);
+    try {
+      // 1. Mobile / supported browsers: native Web Share API with file attachment
+      if (canShareFileNatively(file)) {
+        await navigator.share({
+          files: [file],
+          title: 'Prescription — Shree Sawariya Medical Store',
+          text: getPrescriptionMessage(),
+        });
+        setStatusMessage(
+          'Prescription shared. Please complete sending it in WhatsApp.'
+        );
+        return;
+      }
+
+      // 2. Fallback when direct file sharing is unavailable: secure cloud upload + HTTPS link
+      if (isCloudUploadConfigured()) {
+        const { url } = await uploadPrescriptionFile(file);
+        const whatsappUrl = getPrescriptionWhatsAppUrl(url);
+        setStatusMessage(
+          'Prescription uploaded securely. Opening WhatsApp with your prescription link...'
+        );
+        window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
+
+      // 3. Honest fallback if desktop browser lacks file share & no cloud endpoint is configured
+      setError(
+        'Direct file sharing is not supported in this browser, and cloud upload storage is not configured yet. Please open WhatsApp Web below and attach your prescription file manually.'
+      );
+      setShowManualFallback(true);
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        setStatusMessage('Sharing was cancelled. You can try again anytime.');
+      } else {
+        setError(
+          err instanceof Error
+            ? `${err.message} You can also open WhatsApp and attach your prescription manually.`
+            : 'Unable to upload or share the prescription. Please attach it manually in WhatsApp.'
+        );
+        setShowManualFallback(true);
+      }
+    } finally {
+      setIsSending(false);
+    }
   };
 
   const formatFileSize = (bytes: number) => {
@@ -157,7 +243,7 @@ export function PrescriptionSection() {
                 <input
                   ref={inputRef}
                   type="file"
-                  accept="image/*,application/pdf"
+                  accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
                   onChange={handleInputChange}
                   className="sr-only"
                   id="prescription-file-input"
@@ -194,7 +280,7 @@ export function PrescriptionSection() {
                       Drop your prescription here, or browse files
                     </p>
                     <p className="mt-2 max-w-xs text-xs leading-relaxed text-[#77746E]">
-                      Supports JPG, PNG, WEBP, or PDF up to 15 MB. Tap to choose
+                      Supports JPG, JPEG, PNG, or PDF up to 10 MB. Tap to choose
                       from your phone gallery, camera, or files.
                     </p>
                     <span className="mt-6 inline-block border border-[#20201E] px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#20201E] transition-colors hover:bg-[#20201E] hover:text-white">
@@ -261,6 +347,16 @@ export function PrescriptionSection() {
                   </div>
                 )}
 
+                {statusMessage && (
+                  <p
+                    role="status"
+                    className="mt-3 flex items-start gap-2 border border-[#244B3D]/30 bg-[#244B3D]/5 px-4 py-2.5 text-xs text-[#244B3D]"
+                  >
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{statusMessage}</span>
+                  </p>
+                )}
+
                 {error && (
                   <p
                     role="alert"
@@ -278,28 +374,45 @@ export function PrescriptionSection() {
                   />
                   <span>
                     <strong className="font-medium text-[#20201E]">
-                      Privacy &amp; Sending Note:
+                      How Prescription Sending Works:
                     </strong>{' '}
-                    Your prescription stays on your device and is never uploaded
-                    to any public server. Because WhatsApp links cannot attach
-                    files automatically, clicking below opens WhatsApp where you
-                    can attach and send your prescription directly to our store.
+                    On mobile, your prescription file is shared directly to
+                    WhatsApp. When direct file sharing is unavailable, it is
+                    uploaded securely to include a prescription link in your
+                    WhatsApp message.
                   </span>
                 </div>
 
-                <a
-                  href={getPrescriptionWhatsAppUrl(file?.name)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-6 flex w-full items-center justify-center gap-2.5 bg-[#C9232B] px-6 py-4 font-mono text-xs font-medium uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#a91c23] active:scale-[0.99]"
+                <button
+                  type="button"
+                  onClick={handleSendPrescription}
+                  disabled={isSending}
+                  className="mt-6 flex w-full cursor-pointer items-center justify-center gap-2.5 bg-[#C9232B] px-6 py-4 font-mono text-xs font-medium uppercase tracking-[0.14em] text-white transition-colors hover:bg-[#a91c23] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70"
                 >
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  <span>
-                    {file
-                      ? 'Open WhatsApp & Attach Prescription'
-                      : 'Send Prescription on WhatsApp'}
-                  </span>
-                </a>
+                  {isSending ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      <span>Preparing Prescription...</span>
+                    </>
+                  ) : (
+                    <>
+                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                      <span>Send Prescription on WhatsApp</span>
+                    </>
+                  )}
+                </button>
+
+                {showManualFallback && (
+                  <a
+                    href={getPrescriptionWhatsAppUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 flex w-full items-center justify-center gap-2 border border-[#20201E] bg-white px-6 py-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[#20201E] transition-colors hover:bg-[#20201E] hover:text-white"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Open WhatsApp Web (Attach File Manually)</span>
+                  </a>
+                )}
               </div>
             </div>
           </div>
