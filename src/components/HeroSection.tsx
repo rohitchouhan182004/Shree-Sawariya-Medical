@@ -118,12 +118,15 @@ export function HeroSection({
             </div>
           </div>
 
-          {/* Right Storefront Photography Column */}
+          {/* Right Owner Portrait Column */}
           <div className="hero-stagger-3 lg:col-span-5">
             <StorefrontPhoto
+              src={STORE_INFO.ownerPortraitImage}
+              alt={`${STORE_INFO.owner}, owner of ${STORE_INFO.name} in Pithampur`}
+              objectPositionClass="object-top"
               priority
               aspectClass="aspect-[4/5]"
-              caption={`${STORE_INFO.name} — ${STORE_INFO.owner}`}
+              caption={`${STORE_INFO.owner} — ${STORE_INFO.name}`}
             />
           </div>
         </div>

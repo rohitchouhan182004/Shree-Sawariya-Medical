@@ -2,16 +2,22 @@ import { useState } from 'react';
 import { STORE_INFO } from '../data/store';
 
 interface StorefrontPhotoProps {
+  src?: string;
+  alt?: string;
   className?: string;
   caption?: string;
   aspectClass?: string;
+  objectPositionClass?: string;
   priority?: boolean;
 }
 
 export function StorefrontPhoto({
+  src = STORE_INFO.storefrontImage,
+  alt = `${STORE_INFO.name} storefront in Pithampur with owner ${STORE_INFO.owner}`,
   className = '',
   caption,
   aspectClass = 'aspect-[4/5]',
+  objectPositionClass = 'object-center',
   priority = false,
 }: StorefrontPhotoProps) {
   const [hasError, setHasError] = useState(false);
@@ -23,11 +29,11 @@ export function StorefrontPhoto({
       >
         {!hasError ? (
           <img
-            src={STORE_INFO.storefrontImage}
-            alt={`${STORE_INFO.name} storefront in Pithampur with owner ${STORE_INFO.owner}`}
+            src={src}
+            alt={alt}
             loading={priority ? 'eager' : 'lazy'}
             onError={() => setHasError(true)}
-            className="h-full w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.02]"
+            className={`h-full w-full object-cover ${objectPositionClass} transition-transform duration-700 ease-out group-hover:scale-[1.02]`}
           />
         ) : (
           <div className="flex h-full w-full flex-col justify-between p-6 sm:p-8">
@@ -42,10 +48,10 @@ export function StorefrontPhoto({
             <div className="my-auto py-8">
               <p className="font-serif text-2xl leading-snug text-[#20201E] sm:text-3xl">
                 {STORE_INFO.name}
-              </p> 
-                <code className="border border-[#DEDAD1] bg-white px-1.5 py-0.5 font-mono text-xs text-[#20201E]">
-                  <img src="photo.jpeg" alt="img" />
-                </code>
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-[#77746E]">
+                Photograph unavailable.
+              </p>
             </div>
             <div className="border-t border-[#DEDAD1] pt-4 font-mono text-[11px] uppercase tracking-[0.14em] text-[#77746E]">
               Owner: {STORE_INFO.owner}

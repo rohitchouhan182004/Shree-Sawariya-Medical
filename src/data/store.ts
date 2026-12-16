@@ -1,3 +1,6 @@
+import storefrontPhoto from '../../photo.jpeg';
+import ownerPortrait from '../../portrait.jpeg';
+
 export interface MedicineCategory {
   id: string;
   index: string;
@@ -28,9 +31,20 @@ export const STORE_INFO = {
   phoneDisplay: '+91 8982541432',
   phoneHref: 'tel:+918982541432',
   whatsappNumber: '918982541432',
-  mapsHref:
-    'https://www.google.com/maps/search/?api=1&query=Shree+Sawariya+Medical+Store,+New+Kaka+Complex,+Near+Kiran+Beauty+Parlour,+Pithampur,+Madhya+Pradesh,+India',
-  storefrontImage: '/images/storefront.jpg',
+  mapsHref: 'https://maps.app.goo.gl/R5QmVUwJCnBorNQS7?g_st=aw',
+  instagramHref:
+    'https://www.instagram.com/jugalkishorebodiyaoffical?cnvx=dHZzdmpyMTYxcWNi',
+  storefrontImage: storefrontPhoto,
+  ownerPortraitImage: ownerPortrait,
+} as const;
+
+export const DEVELOPER_INFO = {
+  name: 'Rohit Chouhan',
+  tagline: "Need a website for your business? Let's build something great.",
+  whatsappDisplay: '+91 9617997254',
+  whatsappHref: 'https://wa.me/919617997254',
+  email: 'Rohitchouhan182004@gmail.com',
+  emailHref: 'mailto:Rohitchouhan182004@gmail.com',
 } as const;
 
 export const MEDICINE_CATEGORIES: MedicineCategory[] = [

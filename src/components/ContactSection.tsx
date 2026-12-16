@@ -1,4 +1,4 @@
-import { MapPin, MessageCircle, Phone } from 'lucide-react';
+import { Instagram, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { STORE_INFO } from '../data/store';
 import { getGeneralOrderUrl } from '../utils/whatsapp';
 import { Reveal } from './Reveal';
@@ -38,23 +38,39 @@ export function ContactSection() {
                       {STORE_INFO.name}
                     </h3>
                     <address className="mt-2 not-italic text-sm leading-relaxed text-[#77746E]">
-                      {STORE_INFO.addressLine1}
-                      <br />
-                      {STORE_INFO.addressLine2}
-                      <br />
-                      {STORE_INFO.addressLine3}
+                      <a
+                        href={STORE_INFO.mapsHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="transition-colors hover:text-[#20201E] hover:underline"
+                      >
+                        {STORE_INFO.addressLine1}
+                        <br />
+                        {STORE_INFO.addressLine2}
+                        <br />
+                        {STORE_INFO.addressLine3}
+                      </a>
                     </address>
                   </div>
 
                   <div>
                     <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#77746E]">
-                      Phone &amp; WhatsApp
+                      Phone, WhatsApp &amp; Social
                     </span>
                     <a
                       href={STORE_INFO.phoneHref}
                       className="mt-2 block font-serif text-2xl text-[#20201E] transition-colors hover:text-[#C9232B]"
                     >
                       {STORE_INFO.phoneDisplay}
+                    </a>
+                    <a
+                      href={STORE_INFO.instagramHref}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-2.5 inline-flex items-center gap-1.5 font-mono text-xs text-[#244B3D] transition-colors hover:text-[#C9232B]"
+                    >
+                      <Instagram className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span className="link-underline">@jugalkishorebodiyaoffical</span>
                     </a>
                     <p className="mt-2 text-xs leading-relaxed text-[#77746E]">
                       Availability and prices are confirmed directly by the

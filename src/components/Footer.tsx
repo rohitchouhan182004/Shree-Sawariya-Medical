@@ -1,5 +1,5 @@
-import { ArrowUpRight } from 'lucide-react';
-import { MEDICINE_CATEGORIES, STORE_INFO } from '../data/store';
+import { ArrowUpRight, Instagram, Mail, MessageCircle } from 'lucide-react';
+import { DEVELOPER_INFO, MEDICINE_CATEGORIES, STORE_INFO } from '../data/store';
 import { getCategoryEnquiryUrl, getGeneralOrderUrl } from '../utils/whatsapp';
 
 export function Footer() {
@@ -15,16 +15,33 @@ export function Footer() {
               {STORE_INFO.name}
             </p>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#77746E]">
-              {STORE_INFO.fullAddress}
+              <a
+                href={STORE_INFO.mapsHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-[#20201E] hover:underline"
+              >
+                {STORE_INFO.fullAddress}
+              </a>
             </p>
-            <p className="mt-3 font-mono text-xs text-[#20201E]">
+            <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono text-xs text-[#20201E]">
               <a
                 href={STORE_INFO.phoneHref}
                 className="link-underline hover:text-[#C9232B]"
               >
                 {STORE_INFO.phoneDisplay}
               </a>
-            </p>
+              <a
+                href={STORE_INFO.instagramHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${STORE_INFO.name} on Instagram`}
+                className="inline-flex items-center gap-1.5 text-[#244B3D] transition-colors hover:text-[#C9232B]"
+              >
+                <Instagram className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="link-underline">Instagram</span>
+              </a>
+            </div>
           </div>
 
           {/* Categories */}
@@ -78,6 +95,46 @@ export function Footer() {
             Prescription medicines require pharmacist verification before
             dispensing.
           </p>
+        </div>
+
+        {/* Subtle Website Developer Credit */}
+        <div className="mt-6 flex flex-col items-start justify-between gap-3 border-t border-[#DEDAD1]/70 pt-5 text-[11px] text-[#77746E] sm:flex-row sm:items-center">
+          <div>
+            <p className="text-[#20201E]/80">
+              Website designed &amp; developed by{' '}
+              <a
+                href={DEVELOPER_INFO.whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="link-underline font-medium text-[#20201E] hover:text-[#244B3D]"
+              >
+                {DEVELOPER_INFO.name}
+              </a>
+            </p>
+            <p className="mt-0.5 text-[#77746E]">{DEVELOPER_INFO.tagline}</p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 font-mono text-[11px]">
+            <a
+              href={DEVELOPER_INFO.whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-[#20201E]/80 transition-colors hover:text-[#244B3D]"
+            >
+              <MessageCircle className="h-3 w-3" aria-hidden="true" />
+              <span>{DEVELOPER_INFO.whatsappDisplay}</span>
+            </a>
+            <span className="text-[#DEDAD1]" aria-hidden="true">
+              /
+            </span>
+            <a
+              href={DEVELOPER_INFO.emailHref}
+              className="inline-flex items-center gap-1.5 text-[#20201E]/80 transition-colors hover:text-[#244B3D]"
+            >
+              <Mail className="h-3 w-3" aria-hidden="true" />
+              <span>{DEVELOPER_INFO.email}</span>
+            </a>
+          </div>
         </div>
       </div>
     </footer>
